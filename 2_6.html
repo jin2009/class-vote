@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2학년 6반 선행·봉사·효행상 추천 투표</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" id="navHomeBtn">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">2학년 6반 표창 추천</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500">선행상 · 봉사상 · 효행상 후보 추천</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="dbStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="dbStatusDot"></span>
+                    <span id="dbStatusText">연결 중...</span>
+                </span>
+                <button id="toggleAdminBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-500" id="adminLockIcon"></i>
+                    <span id="adminBtnLabel">교사 결과 확인</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- 1. 학생 투표 화면 (Student View)             -->
+        <!-- ========================================== -->
+        <div id="studentView" class="space-y-6 fade-in">
+            <!-- 안내 배너 -->
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold mb-2">2026학년도 2학기 학급 추천</span>
+                        <h2 class="text-xl sm:text-2xl font-bold mb-1.5">우리 반 모범 친구 2명을 추천해주세요!</h2>
+                        <p class="text-indigo-100 text-xs sm:text-sm leading-relaxed">
+                            평소 학급과 학교생활에서 모범이 된 친구 <strong>2명</strong>을 선택하고 구체적인 추천 이유를 적어주세요. 여러분의 소중한 의견이 표창 심사에 반영됩니다.
+                        </p>
+                    </div>
+                    <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-white/15 items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-7 h-7 text-indigo-100"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3.5 border-t border-white/15 flex flex-wrap gap-2 text-xs text-indigo-100">
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i> 1인당 2명 필수 추천
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i> 자기 자신 추천 불가
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
+                        <i data-lucide="pen-line" class="w-3.5 h-3.5"></i> 사유 15자 이상 작성
+                    </span>
+                </div>
+            </div>
+
+            <!-- 투표 폼 영역 -->
+            <form id="voteForm" class="space-y-6">
+                <!-- STEP 1: 투표자 본인 선택 -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">1</span>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">투표자 본인 확인</h3>
+                            <p class="text-xs text-slate-500">본인의 학반번호와 이름을 정확히 선택해주세요. (20602 결번 제외 총 29명)</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                        <div>
+                            <label for="voterSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">내 학반번호 · 이름</label>
+                            <select id="voterSelect" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                                <option value="">-- 본인을 선택하세요 --</option>
+                            </select>
+                        </div>
+                        <div id="voterStatusBox" class="hidden rounded-xl p-3 text-xs border">
+                            <!-- 동적 안내 메시지 (미제출 / 이미 제출 완료 등) -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 2: 추천 1 & 추천 2 카드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- 추천 1 카드 -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">2-1</span>
+                                    <h3 class="text-base font-bold text-slate-900">첫 번째 추천 친구</h3>
+                                </div>
+                                <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">필수 1</span>
+                            </div>
+
+                            <!-- 대상 선택 -->
+                            <div>
+                                <label for="nominee1Select" class="block text-xs font-semibold text-slate-600 mb-1.5">추천할 친구 선택</label>
+                                <select id="nominee1Select" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                                    <option value="">-- 추천할 친구 선택 --</option>
+                                </select>
+                            </div>
+
+                            <!-- 추천 부문 선택 -->
+                            <div>
+                                <span class="block text-xs font-semibold text-slate-600 mb-1.5">추천 표창 부문</span>
+                                <div class="grid grid-cols-3 gap-2" id="category1Group">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="category1" value="선행상" class="peer sr-only" required>
+                                        <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                            선행상
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="category1" value="봉사상" class="peer sr-only">
+                                        <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                                            봉사상
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="category1" value="효행상" class="peer sr-only">
+                                        <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                            효행상
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- 추천 사유 입력 -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="reason1Input" class="text-xs font-semibold text-slate-600">구체적 추천 사유</label>
+                                    <span id="reason1Count" class="text-xs font-medium text-slate-400">0 / 최소 15자</span>
+                                </div>
+                                <textarea id="reason1Input" rows="4" required placeholder="예: 매일 아침 일찍 등교해 교실 환기와 분리수거를 묵묵히 도맡아 하며 쾌적한 학급 환경 조성에 앞장섬." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none"></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 추천 2 카드 -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">2-2</span>
+                                    <h3 class="text-base font-bold text-slate-900">두 번째 추천 친구</h3>
+                                </div>
+                                <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">필수 2</span>
+                            </div>
+
+                            <!-- 대상 선택 -->
+                            <div>
+                                <label for="nominee2Select" class="block text-xs font-semibold text-slate-600 mb-1.5">추천할 친구 선택</label>
+                                <select id="nominee2Select" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                                    <option value="">-- 추천할 친구 선택 --</option>
+                                </select>
+                            </div>
+
+                            <!-- 추천 부문 선택 -->
+                            <div>
+                                <span class="block text-xs font-semibold text-slate-600 mb-1.5">추천 표창 부문</span>
+                                <div class="grid grid-cols-3 gap-2" id="category2Group">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="category2" value="선행상" class="peer sr-only" required>
+                                        <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                            선행상
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="category2" value="봉사상" class="peer sr-only">
+                                        <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                                            봉사상
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="category2" value="효행상" class="peer sr-only">
+                                        <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                            효행상
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- 추천 사유 입력 -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="reason2Input" class="text-xs font-semibold text-slate-600">구체적 추천 사유</label>
+                                    <span id="reason2Count" class="text-xs font-medium text-slate-400">0 / 최소 15자</span>
+                                </div>
+                                <textarea id="reason2Input" rows="4" required placeholder="예: 몸이 불편하거나 학습에 어려움을 겪는 친구를 친절히 도와주며 학급 내 배려와 나눔 문화를 실천함." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none"></textarea>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 부문별 기준 참고 아코디언 / 안내 -->
+                <div class="bg-slate-100/80 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-1.5">
+                    <p class="font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-indigo-600"></i> 부문별 추천 기준 안내
+                    </p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        <li class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                            <span class="font-bold text-indigo-600">선행상:</span> 바른 언행과 모범적 태도로 친구를 배려하고 돕는 학생
+                        </li>
+                        <li class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                            <span class="font-bold text-emerald-600">봉사상:</span> 청소, 학급 1인 1역, 공동체 일을 솔선수범하는 학생
+                        </li>
+                        <li class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                            <span class="font-bold text-amber-600">효행상:</span> 부모님과 웃어른을 공경하며 예의 바른 생활을 실천하는 학생
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 제출 버튼 -->
+                <div class="pt-2">
+                    <button type="submit" id="submitVoteBtn" class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        <span id="submitBtnText">추천 투표 제출하기</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- 제출 완료 화면 (초기 숨김) -->
+            <div id="voteSuccessView" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm space-y-5 fade-in">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900">추천 투표가 완료되었습니다!</h3>
+                    <p id="successSummaryText" class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                        소중한 추천 의견이 정상적으로 저장되었습니다.
+                    </p>
+                </div>
+                <div id="successDetailCard" class="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-xs space-y-2.5">
+                    <!-- 제출 내역 요약 표시 -->
+                </div>
+                <div class="pt-2">
+                    <button type="button" id="voteAgainBtn" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 처음으로 돌아가기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. 교사 전용 관리자 대시보드 (Admin View)     -->
+        <!-- ========================================== -->
+        <div id="adminView" class="hidden space-y-6 fade-in">
+            <!-- 상단 요약 및 액션 바 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">교사 전용 모드</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">2학년 6반 표창 추천 집계 현황</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">실시간으로 학생들의 추천 득표와 사유가 집계됩니다. 행을 클릭하면 상세 사유가 펼쳐집니다.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> 엑셀(CSV) 다운로드
+                        </button>
+                        <button id="openResetModalBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> 데이터 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 참여 현황 통계 카드 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                        <p class="text-xs text-slate-500 font-medium">전체 재적 인원</p>
+                        <p class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">29<span class="text-xs font-normal text-slate-500 ml-1">명</span></p>
+                    </div>
+                    <div class="bg-indigo-50/70 rounded-xl p-3.5 border border-indigo-100">
+                        <p class="text-xs text-indigo-600 font-medium">투표 제출 완료</p>
+                        <p class="text-xl sm:text-2xl font-bold text-indigo-700 mt-1"><span id="statSubmittedCount">0</span><span class="text-xs font-normal text-indigo-500 ml-1">명</span></p>
+                    </div>
+                    <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-100">
+                        <p class="text-xs text-amber-700 font-medium">미제출 인원</p>
+                        <p class="text-xl sm:text-2xl font-bold text-amber-700 mt-1"><span id="statRemainingCount">29</span><span class="text-xs font-normal text-amber-600 ml-1">명</span></p>
+                    </div>
+                    <div class="bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-100">
+                        <p class="text-xs text-emerald-700 font-medium">총 누적 추천 표</p>
+                        <p class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1"><span id="statTotalVotesCount">0</span><span class="text-xs font-normal text-emerald-600 ml-1">표</span></p>
+                    </div>
+                </div>
+
+                <!-- 미제출자 명단 뱃지 -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-4 h-4 text-amber-600"></i> 미제출 학생 명단
+                        </span>
+                        <span id="unsubmittedHint" class="text-[11px] text-slate-400">클릭 시 제출자 명단 전환</span>
+                    </div>
+                    <div id="unsubmittedBadges" class="flex flex-wrap gap-1.5">
+                        <!-- 동적 렌더링 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 득표 순위표 및 상세 사유 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- 부문 필터 탭 -->
+                <div class="p-4 sm:px-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="categoryFilterTabs">
+                        <button data-filter="ALL" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition">
+                            전체 합산
+                        </button>
+                        <button data-filter="선행상" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                            선행상
+                        </button>
+                        <button data-filter="봉사상" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                            봉사상
+                        </button>
+                        <button data-filter="효행상" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                            효행상
+                        </button>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        * 동점 시 학반번호 순 정렬
+                    </div>
+                </div>
+
+                <!-- 순위 테이블 -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                <th class="py-3.5 px-4 text-center w-14">순위</th>
+                                <th class="py-3.5 px-3 w-24">학반번호</th>
+                                <th class="py-3.5 px-3 w-24">성명</th>
+                                <th class="py-3.5 px-3 text-center w-20">득표수</th>
+                                <th class="py-3.5 px-3 hidden sm:table-cell">부문별 분포</th>
+                                <th class="py-3.5 px-4 text-right w-24">추천사유</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- 동적 렌더링 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 모달 1: 교사 비밀번호 인증 모달              -->
+    <!-- ========================================== -->
+    <div id="adminAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">교사 관리자 인증</h3>
+                </div>
+                <button type="button" id="closeAuthModalBtn" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                투표 집계 결과 및 추천 사유를 확인하려면 교사 비밀번호를 입력하세요. <span class="text-indigo-600 font-semibold">(초기 비밀번호: 2060)</span>
+            </p>
+            <form id="adminAuthForm" class="space-y-3">
+                <input type="password" id="adminPasswordInput" placeholder="비밀번호 입력 (2060)" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-medium">비밀번호가 일치하지 않습니다.</p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="cancelAuthBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">취소</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">확인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 2: 재제출 확인 모달                    -->
+    <!-- ========================================== -->
+    <div id="resubmitModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4 fade-in">
+            <div class="flex items-center gap-2.5 text-amber-600">
+                <i data-lucide="alert-triangle" class="w-6 h-6 shrink-0"></i>
+                <h3 class="text-base font-bold text-slate-900">이미 제출한 기록이 있습니다</h3>
+            </div>
+            <p id="resubmitModalDesc" class="text-xs text-slate-600 leading-relaxed">
+                이미 투표를 완료한 학반번호입니다. 새로 작성한 내용으로 기존 추천 내역을 덮어쓰시겠습니까?
+            </p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" id="cancelResubmitBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">취소</button>
+                <button type="button" id="confirmResubmitBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">덮어쓰기 제출</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 3: 전체 데이터 초기화 확인 모달         -->
+    <!-- ========================================== -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4 fade-in">
+            <div class="flex items-center gap-2.5 text-rose-600">
+                <i data-lucide="trash-2" class="w-6 h-6 shrink-0"></i>
+                <h3 class="text-base font-bold text-slate-900">전체 투표 데이터 초기화</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                현재까지 저장된 <strong>모든 학생의 추천 투표 기록이 영구 삭제</strong>됩니다. 정말 초기화하시겠습니까?
+            </p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">취소</button>
+                <button type="button" id="confirmResetBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">전체 삭제 실행</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 메시지 박스 (alert 대체) -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div id="toastContent" class="px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-400" id="toastIcon"></i>
+            <span id="toastText">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- Firebase SDK 및 앱 로직 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. 2학년 6반 명단 데이터 (20602 결번, 총 29명)
+        // =========================================================================
+        const STUDENTS = [
+            { id: "20601", name: "권예담" },
+            { id: "20603", name: "김나윤" },
+            { id: "20604", name: "김도연" },
+            { id: "20605", name: "김소현" },
+            { id: "20606", name: "김이언" },
+            { id: "20607", name: "김진규" },
+            { id: "20608", name: "박세진" },
+            { id: "20609", name: "박지아" },
+            { id: "20610", name: "박채원" },
+            { id: "20611", name: "박현주" },
+            { id: "20612", name: "손미주" },
+            { id: "20613", name: "송은혜" },
+            { id: "20614", name: "양건우" },
+            { id: "20615", name: "오은채" },
+            { id: "20616", name: "이민규" },
+            { id: "20617", name: "이솔민" },
+            { id: "20618", name: "이초록" },
+            { id: "20619", name: "장우성" },
+            { id: "20620", name: "전경훈" },
+            { id: "20621", name: "정대형" },
+            { id: "20622", name: "조연아" },
+            { id: "20623", name: "주은서" },
+            { id: "20624", name: "최민기" },
+            { id: "20625", name: "최보겸" },
+            { id: "20626", name: "최윤진" },
+            { id: "20627", name: "하예준" },
+            { id: "20628", name: "하현서" },
+            { id: "20629", name: "한준성" },
+            { id: "20630", name: "서지완" }
+        ];
+
+        const STUDENT_MAP = new Map(STUDENTS.map(s => [s.id, s]));
+        const TEACHER_PIN = "2060";
+        const MIN_REASON_LEN = 15;
+
+        // =========================================================================
+        // 2. 앱 전역 상태
+        // =========================================================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'class-206-awards';
+        let votesMap = new Map(); // voterId -> voteDocument
+        let isAdminMode = false;
+        let currentFilter = "ALL";
+        let expandedStudentIds = new Set();
+        let pendingSubmission = null;
+
+        // =========================================================================
+        // 3. DOM 요소 참조
+        // =========================================================================
+        const voterSelect = document.getElementById("voterSelect");
+        const voterStatusBox = document.getElementById("voterStatusBox");
+        const nominee1Select = document.getElementById("nominee1Select");
+        const nominee2Select = document.getElementById("nominee2Select");
+        const reason1Input = document.getElementById("reason1Input");
+        const reason2Input = document.getElementById("reason2Input");
+        const reason1Count = document.getElementById("reason1Count");
+        const reason2Count = document.getElementById("reason2Count");
+        const voteForm = document.getElementById("voteForm");
+        const submitVoteBtn = document.getElementById("submitVoteBtn");
+        const submitBtnText = document.getElementById("submitBtnText");
+
+        const studentView = document.getElementById("studentView");
+        const voteSuccessView = document.getElementById("voteSuccessView");
+        const adminView = document.getElementById("adminView");
+
+        // =========================================================================
+        // 4. 유틸리티: 토스트 알림 & 안전 HTML 이스케이프
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(message, type = "info") {
+            const toastBox = document.getElementById("toastBox");
+            const toastText = document.getElementById("toastText");
+            const toastIcon = document.getElementById("toastIcon");
+
+            toastText.textContent = message;
+            if (type === "error") {
+                toastIcon.setAttribute("data-lucide", "alert-circle");
+                toastIcon.className = "w-4 h-4 text-rose-400 shrink-0";
+            } else if (type === "success") {
+                toastIcon.setAttribute("data-lucide", "check-circle-2");
+                toastIcon.className = "w-4 h-4 text-emerald-400 shrink-0";
+            } else {
+                toastIcon.setAttribute("data-lucide", "info");
+                toastIcon.className = "w-4 h-4 text-indigo-400 shrink-0";
+            }
+            lucide.createIcons();
+
+            toastBox.classList.remove("opacity-0", "translate-y-2");
+            toastBox.classList.add("opacity-100", "translate-y-0");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add("opacity-0", "translate-y-2");
+                toastBox.classList.remove("opacity-100", "translate-y-0");
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =========================================================================
+        // 5. Firebase 초기화 및 실시간 리스너 연결
+        // =========================================================================
+        async function initFirebase() {
+            const statusDot = document.getElementById("dbStatusDot");
+            const statusText = document.getElementById("dbStatusText");
+
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error("Firebase 설정이 존재하지 않습니다.");
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: 인증을 먼저 완료한 뒤 Firestore 접근
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        statusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                        statusText.textContent = "실시간 동기화 중";
+                        subscribeVotes();
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase 연결 오류:", err);
+                statusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+                statusText.textContent = "오프라인 모드";
+                showToast("데이터베이스 연결에 실패했습니다. 새로고침 후 다시 시도해주세요.", "error");
+            }
+        }
+
+        function subscribeVotes() {
+            if (!db || !currentUser) return;
+            // RULE 1: Strict Path (/artifacts/{appId}/public/data/{collectionName})
+            // RULE 2: 단순 collection 쿼리 사용 후 메모리에서 정렬/필터링
+            const votesCol = collection(db, 'artifacts', appId, 'public', 'data', 'class206_award_votes');
+
+            onSnapshot(votesCol, (snapshot) => {
+                votesMap.clear();
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data && data.voterId) {
+                        votesMap.set(data.voterId, data);
+                    }
+                });
+
+                updateVoterStatusUI();
+                if (isAdminMode) {
+                    renderAdminDashboard();
+                }
+            }, (error) => {
+                console.error("실시간 수신 오류:", error);
+                showToast("실시간 투표 현황을 불러오는 중 오류가 발생했습니다.", "error");
+            });
+        }
+
+        // =========================================================================
+        // 6. 드롭다운 옵션 초기화 및 상호 배타 선택 로직 (자기 자신 제외 + 중복 차단)
+        // =========================================================================
+        function initSelectOptions() {
+            STUDENTS.forEach(student => {
+                const opt = document.createElement("option");
+                opt.value = student.id;
+                opt.textContent = `${student.id} ${student.name}`;
+                voterSelect.appendChild(opt);
+            });
+            refreshNomineeOptions();
+        }
+
+        function refreshNomineeOptions() {
+            const voterId = voterSelect.value;
+            const currentNom1 = nominee1Select.value;
+            const currentNom2 = nominee2Select.value;
+
+            // 만약 본인을 선택했는데 기존 추천 후보와 겹치면 초기화
+            const validNom1 = (currentNom1 && currentNom1 !== voterId) ? currentNom1 : "";
+            const validNom2 = (currentNom2 && currentNom2 !== voterId && currentNom2 !== validNom1) ? currentNom2 : "";
+
+            // 추천 1 옵션 재구성 (본인 제외, 추천 2 선택자 비활성화/제외)
+            nominee1Select.innerHTML = `<option value="">-- 첫 번째 추천 친구 선택 --</option>`;
+            STUDENTS.forEach(s => {
+                if (s.id === voterId) return; // 자기 자신 추천 금지
+                const opt = document.createElement("option");
+                opt.value = s.id;
+                if (s.id === validNom2) {
+                    opt.disabled = true;
+                    opt.textContent = `${s.id} ${s.name} (추천 2에서 선택됨)`;
+                } else {
+                    opt.textContent = `${s.id} ${s.name}`;
+                }
+                if (s.id === validNom1) opt.selected = true;
+                nominee1Select.appendChild(opt);
+            });
+
+            // 추천 2 옵션 재구성 (본인 제외, 추천 1 선택자 비활성화/제외)
+            nominee2Select.innerHTML = `<option value="">-- 두 번째 추천 친구 선택 --</option>`;
+            STUDENTS.forEach(s => {
+                if (s.id === voterId) return; // 자기 자신 추천 금지
+                const opt = document.createElement("option");
+                opt.value = s.id;
+                if (s.id === validNom1) {
+                    opt.disabled = true;
+                    opt.textContent = `${s.id} ${s.name} (추천 1에서 선택됨)`;
+                } else {
+                    opt.textContent = `${s.id} ${s.name}`;
+                }
+                if (s.id === validNom2) opt.selected = true;
+                nominee2Select.appendChild(opt);
+            });
+        }
+
+        function updateVoterStatusUI() {
+            const voterId = voterSelect.value;
+            if (!voterId) {
+                voterStatusBox.classList.add("hidden");
+                return;
+            }
+            voterStatusBox.classList.remove("hidden");
+            const existing = votesMap.get(voterId);
+            if (existing) {
+                voterStatusBox.className = "rounded-xl p-3 text-xs border bg-amber-50 border-amber-200 text-amber-800 flex items-start gap-2";
+                voterStatusBox.innerHTML = `
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold">이미 투표를 제출한 학반번호입니다.</p>
+                        <p class="text-[11px] text-amber-700 mt-0.5">다시 제출하면 기존 추천 내역이 새 내용으로 덮어쓰기 됩니다.</p>
+                    </div>
+                `;
+            } else {
+                voterStatusBox.className = "rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-200 text-emerald-800 flex items-center gap-2";
+                voterStatusBox.innerHTML = `
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span class="font-semibold">미제출 상태입니다. 아래 2명의 친구를 추천해주세요!</span>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // 글자수 실시간 카운터 업데이트
+        function updateCharCounter(inputEl, countEl) {
+            const len = inputEl.value.trim().length;
+            if (len >= MIN_REASON_LEN) {
+                countEl.textContent = `${len}자 (작성 조건 충족)`;
+                countEl.className = "text-xs font-semibold text-emerald-600";
+            } else {
+                countEl.textContent = `${len} / 최소 ${MIN_REASON_LEN}자`;
+                countEl.className = "text-xs font-medium text-slate-400";
+            }
+        }
+
+        voterSelect.addEventListener("change", () => {
+            refreshNomineeOptions();
+            updateVoterStatusUI();
+        });
+        nominee1Select.addEventListener("change", refreshNomineeOptions);
+        nominee2Select.addEventListener("change", refreshNomineeOptions);
+        reason1Input.addEventListener("input", () => updateCharCounter(reason1Input, reason1Count));
+        reason2Input.addEventListener("input", () => updateCharCounter(reason2Input, reason2Count));
+
+        // =========================================================================
+        // 7. 투표 제출 유효성 검사 및 Firestore 저장
+        // =========================================================================
+        voteForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const voterId = voterSelect.value;
+            const nom1Id = nominee1Select.value;
+            const nom2Id = nominee2Select.value;
+            const cat1El = document.querySelector('input[name="category1"]:checked');
+            const cat2El = document.querySelector('input[name="category2"]:checked');
+            const reason1 = reason1Input.value.trim();
+            const reason2 = reason2Input.value.trim();
+
+            if (!voterId) {
+                showToast("본인의 학반번호와 이름을 먼저 선택해주세요.", "error");
+                voterSelect.focus();
+                return;
+            }
+            if (!nom1Id || !nom2Id) {
+                showToast("추천할 친구 2명을 모두 선택해주세요.", "error");
+                return;
+            }
+            if (nom1Id === voterId || nom2Id === voterId) {
+                showToast("자기 자신은 추천할 수 없습니다.", "error");
+                return;
+            }
+            if (nom1Id === nom2Id) {
+                showToast("서로 다른 2명의 친구를 추천해야 합니다.", "error");
+                return;
+            }
+            if (!cat1El || !cat2El) {
+                showToast("추천하는 친구 2명의 표창 부문(선행/봉사/효행)을 모두 선택해주세요.", "error");
+                return;
+            }
+            if (reason1.length < MIN_REASON_LEN) {
+                showToast(`첫 번째 추천 사유를 최소 ${MIN_REASON_LEN}자 이상 구체적으로 작성해주세요.`, "error");
+                reason1Input.focus();
+                return;
+            }
+            if (reason2.length < MIN_REASON_LEN) {
+                showToast(`두 번째 추천 사유를 최소 ${MIN_REASON_LEN}자 이상 구체적으로 작성해주세요.`, "error");
+                reason2Input.focus();
+                return;
+            }
+
+            const voterObj = STUDENT_MAP.get(voterId);
+            const nom1Obj = STUDENT_MAP.get(nom1Id);
+            const nom2Obj = STUDENT_MAP.get(nom2Id);
+
+            const payload = {
+                voterId: voterObj.id,
+                voterName: voterObj.name,
+                nominations: [
+                    {
+                        nomineeId: nom1Obj.id,
+                        nomineeName: nom1Obj.name,
+                        category: cat1El.value,
+                        reason: reason1
+                    },
+                    {
+                        nomineeId: nom2Obj.id,
+                        nomineeName: nom2Obj.name,
+                        category: cat2El.value,
+                        reason: reason2
+                    }
+                ],
+                submittedAt: new Date().toISOString()
+            };
+
+            // 이미 제출한 학반번호인 경우 덮어쓰기 확인 모달 표시
+            if (votesMap.has(voterId)) {
+                pendingSubmission = payload;
+                document.getElementById("resubmitModalDesc").textContent =
+                    `${voterObj.id} ${voterObj.name} 학생은 이미 투표를 제출했습니다. 방금 작성한 내용으로 기존 추천 내역을 덮어쓰시겠습니까?`;
+                document.getElementById("resubmitModal").classList.remove("hidden");
+                return;
+            }
+
+            await executeSaveVote(payload);
+        });
+
+        async function executeSaveVote(payload) {
+            if (!db || !currentUser) {
+                showToast("데이터베이스 연결이 준비되지 않았습니다. 잠시 후 다시 시도해주세요.", "error");
+                return;
+            }
+
+            submitVoteBtn.disabled = true;
+            submitBtnText.textContent = "제출 처리 중...";
+
+            try {
+                // 학반번호를 문서 ID로 사용하여 1인 1문서 구조 유지 (중복 투표 원천 차단)
+                const voteDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'class206_award_votes', payload.voterId);
+                await setDoc(voteDocRef, payload);
+
+                // 완료 화면 표시
+                showSuccessScreen(payload);
+                showToast("추천 투표가 정상적으로 제출되었습니다!", "success");
+            } catch (err) {
+                console.error("투표 저장 오류:", err);
+                showToast("제출 중 오류가 발생했습니다. 다시 시도해주세요.", "error");
+            } finally {
+                submitVoteBtn.disabled = false;
+                submitBtnText.textContent = "추천 투표 제출하기";
+            }
+        }
+
+        function showSuccessScreen(payload) {
+            voteForm.classList.add("hidden");
+            voteSuccessView.classList.remove("hidden");
+
+            document.getElementById("successSummaryText").innerHTML =
+                `<strong>${escapeHtml(payload.voterId)} ${escapeHtml(payload.voterName)}</strong> 학생의 소중한 추천 의견이 정상적으로 접수되었습니다.`;
+
+            const n1 = payload.nominations[0];
+            const n2 = payload.nominations[1];
+            document.getElementById("successDetailCard").innerHTML = `
+                <div class="pb-2 border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800">1. ${escapeHtml(n1.nomineeId)} ${escapeHtml(n1.nomineeName)}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-bold text-[11px]">${escapeHtml(n1.category)}</span>
+                    </div>
+                    <p class="text-slate-600 mt-1 leading-relaxed">${escapeHtml(n1.reason)}</p>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800">2. ${escapeHtml(n2.nomineeId)} ${escapeHtml(n2.nomineeName)}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-bold text-[11px]">${escapeHtml(n2.category)}</span>
+                    </div>
+                    <p class="text-slate-600 mt-1 leading-relaxed">${escapeHtml(n2.reason)}</p>
+                </div>
+            `;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // 재제출 모달 버튼 이벤트
+        document.getElementById("cancelResubmitBtn").addEventListener("click", () => {
+            pendingSubmission = null;
+            document.getElementById("resubmitModal").classList.add("hidden");
+        });
+        document.getElementById("confirmResubmitBtn").addEventListener("click", async () => {
+            document.getElementById("resubmitModal").classList.add("hidden");
+            if (pendingSubmission) {
+                const data = pendingSubmission;
+                pendingSubmission = null;
+                await executeSaveVote(data);
+            }
+        });
+
+        // 완료 후 처음으로 돌아가기
+        document.getElementById("voteAgainBtn").addEventListener("click", () => {
+            voteForm.reset();
+            refreshNomineeOptions();
+            updateVoterStatusUI();
+            updateCharCounter(reason1Input, reason1Count);
+            updateCharCounter(reason2Input, reason2Count);
+            voteSuccessView.classList.add("hidden");
+            voteForm.classList.remove("hidden");
+        });
+
+        // =========================================================================
+        // 8. 교사 관리자 인증 및 모드 전환
+        // =========================================================================
+        const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+        const adminAuthModal = document.getElementById("adminAuthModal");
+        const adminPasswordInput = document.getElementById("adminPasswordInput");
+        const authErrorMsg = document.getElementById("authErrorMsg");
+
+        toggleAdminBtn.addEventListener("click", () => {
+            if (isAdminMode) {
+                switchToStudentMode();
+            } else {
+                authErrorMsg.classList.add("hidden");
+                adminPasswordInput.value = "";
+                adminAuthModal.classList.remove("hidden");
+                setTimeout(() => adminPasswordInput.focus(), 50);
+            }
+        });
+
+        document.getElementById("navHomeBtn").addEventListener("click", () => {
+            if (isAdminMode) switchToStudentMode();
+        });
+
+        function closeAuthModal() {
+            adminAuthModal.classList.add("hidden");
+        }
+        document.getElementById("closeAuthModalBtn").addEventListener("click", closeAuthModal);
+        document.getElementById("cancelAuthBtn").addEventListener("click", closeAuthModal);
+
+        document.getElementById("adminAuthForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (adminPasswordInput.value.trim() === TEACHER_PIN) {
+                closeAuthModal();
+                switchToAdminMode();
+            } else {
+                authErrorMsg.classList.remove("hidden");
+                adminPasswordInput.select();
+            }
+        });
+
+        function switchToAdminMode() {
+            isAdminMode = true;
+            studentView.classList.add("hidden");
+            adminView.classList.remove("hidden");
+            document.getElementById("adminLockIcon").setAttribute("data-lucide", "arrow-left");
+            document.getElementById("adminBtnLabel").textContent = "학생 투표 화면으로";
+            toggleAdminBtn.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition";
+            lucide.createIcons();
+            renderAdminDashboard();
+        }
+
+        function switchToStudentMode() {
+            isAdminMode = false;
+            adminView.classList.add("hidden");
+            studentView.classList.remove("hidden");
+            document.getElementById("adminLockIcon").setAttribute("data-lucide", "lock");
+            document.getElementById("adminBtnLabel").textContent = "교사 결과 확인";
+            toggleAdminBtn.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition";
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 9. 교사 결과 집계 및 대시보드 렌더링
+        // =========================================================================
+        function aggregateResults() {
+            // 학생별 집계 맵 초기화
+            const statsMap = new Map();
+            STUDENTS.forEach(s => {
+                statsMap.set(s.id, {
+                    id: s.id,
+                    name: s.name,
+                    totalVotes: 0,
+                    counts: { "선행상": 0, "봉사상": 0, "효행상": 0 },
+                    reasons: [] // { category, reason, voterId, voterName, submittedAt }
+                });
+            });
+
+            let totalVoteBallots = 0;
+
+            votesMap.forEach((docData) => {
+                if (!Array.isArray(docData.nominations)) return;
+                docData.nominations.forEach(nom => {
+                    const target = statsMap.get(nom.nomineeId);
+                    if (target) {
+                        target.totalVotes += 1;
+                        totalVoteBallots += 1;
+                        if (target.counts[nom.category] !== undefined) {
+                            target.counts[nom.category] += 1;
+                        }
+                        target.reasons.push({
+                            category: nom.category,
+                            reason: nom.reason,
+                            voterId: docData.voterId,
+                            voterName: docData.voterName,
+                            submittedAt: docData.submittedAt
+                        });
+                    }
+                });
+            });
+
+            return { statsMap, totalVoteBallots };
+        }
+
+        function renderAdminDashboard() {
+            const { statsMap, totalVoteBallots } = aggregateResults();
+            const submittedCount = votesMap.size;
+            const remainingCount = STUDENTS.length - submittedCount;
+
+            document.getElementById("statSubmittedCount").textContent = submittedCount;
+            document.getElementById("statRemainingCount").textContent = remainingCount;
+            document.getElementById("statTotalVotesCount").textContent = totalVoteBallots;
+
+            // 미제출자 뱃지 렌더링
+            const unsubmittedContainer = document.getElementById("unsubmittedBadges");
+            const unsubmittedStudents = STUDENTS.filter(s => !votesMap.has(s.id));
+
+            if (unsubmittedStudents.length === 0) {
+                unsubmittedContainer.innerHTML = `<span class="text-xs font-semibold text-emerald-600 flex items-center gap-1"><i data-lucide="party-popper" class="w-4 h-4"></i> 학급 전원(29명) 투표 제출 완료!</span>`;
+            } else {
+                unsubmittedContainer.innerHTML = unsubmittedStudents.map(s => `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">
+                        ${s.id} ${s.name}
+                    </span>
+                `).join("");
+            }
+
+            // 필터에 따른 정렬
+            const list = Array.from(statsMap.values()).map(item => {
+                const displayCount = currentFilter === "ALL" ? item.totalVotes : (item.counts[currentFilter] || 0);
+                const filteredReasons = currentFilter === "ALL"
+                    ? item.reasons
+                    : item.reasons.filter(r => r.category === currentFilter);
+                return { ...item, displayCount, filteredReasons };
+            });
+
+            list.sort((a, b) => {
+                if (b.displayCount !== a.displayCount) return b.displayCount - a.displayCount;
+                return a.id.localeCompare(b.id);
+            });
+
+            const tbody = document.getElementById("rankingTableBody");
+            let currentRank = 0;
+            let prevScore = -1;
+
+            tbody.innerHTML = list.map((item, idx) => {
+                if (item.displayCount !== prevScore) {
+                    currentRank = idx + 1;
+                    prevScore = item.displayCount;
+                }
+                const isTopRank = item.displayCount > 0 && currentRank <= 4;
+                const isExpanded = expandedStudentIds.has(item.id);
+
+                // 순위 뱃지 스타일
+                let rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-slate-500">${item.displayCount > 0 ? currentRank : '-'}</span>`;
+                if (item.displayCount > 0 && currentRank === 1) {
+                    rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">1</span>`;
+                } else if (item.displayCount > 0 && currentRank <= 4) {
+                    rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">${currentRank}</span>`;
+                }
+
+                // 부문별 분포 미니 뱃지
+                const distBadges = [];
+                if (item.counts["선행상"] > 0) distBadges.push(`<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold">선행 ${item.counts["선행상"]}</span>`);
+                if (item.counts["봉사상"] > 0) distBadges.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">봉사 ${item.counts["봉사상"]}</span>`);
+                if (item.counts["효행상"] > 0) distBadges.push(`<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-semibold">효행 ${item.counts["효행상"]}</span>`);
+                const distHtml = distBadges.length > 0 ? distBadges.join(" ") : `<span class="text-xs text-slate-300">-</span>`;
+
+                // 상세 사유 아코디언 행
+                let detailRowHtml = "";
+                if (isExpanded) {
+                    const reasonsContent = item.filteredReasons.length > 0
+                        ? item.filteredReasons.map(r => {
+                            let catColor = "bg-indigo-100 text-indigo-700";
+                            if (r.category === "봉사상") catColor = "bg-emerald-100 text-emerald-700";
+                            if (r.category === "효행상") catColor = "bg-amber-100 text-amber-700";
+                            return `
+                                <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${catColor}">${escapeHtml(r.category)}</span>
+                                        <span class="text-[11px] text-slate-400 font-medium">추천인: ${escapeHtml(r.voterId)} ${escapeHtml(r.voterName)}</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(r.reason)}</p>
+                                </div>
+                            `;
+                        }).join("")
+                        : `<p class="text-xs text-slate-400 text-center py-3">해당 부문에 접수된 추천 사유가 없습니다.</p>`;
+
+                    detailRowHtml = `
+                        <tr class="bg-slate-50/90">
+                            <td colspan="6" class="px-4 sm:px-6 py-4 border-b border-slate-200">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-slate-700">${item.id} ${item.name} 학생 추천 사유 목록 (${item.filteredReasons.length}건)</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                        ${reasonsContent}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                return `
+                    <tr data-student-id="${item.id}" class="student-row cursor-pointer hover:bg-slate-50/90 transition ${isTopRank ? 'bg-indigo-50/20' : ''}">
+                        <td class="py-3.5 px-4 text-center">${rankBadge}</td>
+                        <td class="py-3.5 px-3 font-mono text-xs sm:text-sm text-slate-600">${item.id}</td>
+                        <td class="py-3.5 px-3 font-bold text-slate-900">${item.name}</td>
+                        <td class="py-3.5 px-3 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${item.displayCount > 0 ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'}">
+                                ${item.displayCount}표
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 hidden sm:table-cell">
+                            <div class="flex flex-wrap gap-1">${distHtml}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button type="button" class="inline-flex items-center gap-1 text-xs font-semibold ${item.filteredReasons.length > 0 ? 'text-indigo-600' : 'text-slate-400'}">
+                                <span>${isExpanded ? '접기' : '사유 보기'}</span>
+                                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    ${detailRowHtml}
+                `;
+            }).join("");
+
+            // 행 클릭 이벤트 바인딩
+            tbody.querySelectorAll(".student-row").forEach(row => {
+                row.addEventListener("click", () => {
+                    const sid = row.getAttribute("data-student-id");
+                    if (expandedStudentIds.has(sid)) {
+                        expandedStudentIds.delete(sid);
+                    } else {
+                        expandedStudentIds.add(sid);
+                    }
+                    renderAdminDashboard();
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        // 부문 필터 탭 이벤트
+        document.querySelectorAll(".filter-tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                currentFilter = tab.getAttribute("data-filter");
+                document.querySelectorAll(".filter-tab").forEach(t => {
+                    if (t === tab) {
+                        t.className = "filter-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition";
+                    } else {
+                        t.className = "filter-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition";
+                    }
+                });
+                renderAdminDashboard();
+            });
+        });
+
+        // =========================================================================
+        // 10. CSV(엑셀) 다운로드 및 전체 초기화 기능
+        // =========================================================================
+        document.getElementById("exportCsvBtn").addEventListener("click", () => {
+            const { statsMap } = aggregateResults();
+            const sorted = Array.from(statsMap.values()).sort((a, b) => {
+                if (b.totalVotes !== a.totalVotes) return b.totalVotes - a.totalVotes;
+                return a.id.localeCompare(b.id);
+            });
+
+            // CSV 헤더 (요약 시트 + 개별 사유)
+            const rows = [
+                ["순위", "학반번호", "성명", "총득표수", "선행상득표", "봉사상득표", "효행상득표", "추천사유_모음(부문/사유/추천인)"]
+            ];
+
+            let rank = 0;
+            let prev = -1;
+            sorted.forEach((s, idx) => {
+                if (s.totalVotes !== prev) {
+                    rank = idx + 1;
+                    prev = s.totalVotes;
+                }
+                const combinedReasons = s.reasons.map((r, i) =>
+                    `[${i + 1}. ${r.category}] ${r.reason} (추천: ${r.voterId} ${r.voterName})`
+                ).join(" | ");
+
+                rows.push([
+                    s.totalVotes > 0 ? rank : "-",
+                    s.id,
+                    s.name,
+                    s.totalVotes,
+                    s.counts["선행상"],
+                    s.counts["봉사상"],
+                    s.counts["효행상"],
+                    combinedReasons || "추천 내역 없음"
+                ]);
+            });
+
+            const csvContent = rows.map(row =>
+                row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+            ).join("\r\n");
+
+            // 한글 깨짐 방지를 위한 UTF-8 BOM 추가
+            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const today = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `2학년6반_표창추천_집계결과_${today}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("엑셀(CSV) 파일이 다운로드되었습니다.", "success");
+        });
+
+        // 전체 데이터 초기화 모달
+        const resetConfirmModal = document.getElementById("resetConfirmModal");
+        document.getElementById("openResetModalBtn").addEventListener("click", () => {
+            resetConfirmModal.classList.remove("hidden");
+        });
+        document.getElementById("cancelResetBtn").addEventListener("click", () => {
+            resetConfirmModal.classList.add("hidden");
+        });
+        document.getElementById("confirmResetBtn").addEventListener("click", async () => {
+            resetConfirmModal.classList.add("hidden");
+            if (!db || !currentUser) return;
+
+            try {
+                const voterIds = Array.from(votesMap.keys());
+                if (voterIds.length === 0) {
+                    showToast("삭제할 투표 데이터가 없습니다.", "info");
+                    return;
+                }
+                await Promise.all(
+                    voterIds.map(vid => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'class206_award_votes', vid)))
+                );
+                expandedStudentIds.clear();
+                showToast("모든 투표 데이터가 초기화되었습니다.", "success");
+            } catch (err) {
+                console.error("초기화 오류:", err);
+                showToast("데이터 초기화 중 오류가 발생했습니다.", "error");
+            }
+        });
+
+        // =========================================================================
+        // 11. 앱 시작
+        // =========================================================================
+        initSelectOptions();
+        lucide.createIcons();
+        initFirebase();
+    </script>
+</body>
+</html>
